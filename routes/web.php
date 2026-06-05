@@ -13,49 +13,9 @@ route::get('/contact', function(){
     return view('contact');
 })->name('contact');
 
-Route::get('/books', function(\Illuminate\Http\Request $request){
-    $query = \App\Models\Book::query();
-    
-    // Keyword search
-    if ($request->filled('q')) {
-        $search = $request->input('q');
-        $query->where(function($q) use ($search) {
-            $q->where('designation', 'like', "%{$search}%")
-              ->orWhere('auteur', 'like', "%{$search}%")
-              ->orWhere('description', 'like', "%{$search}%");
-        });
-    }
-
-    // Category filter
-    if ($request->filled('category')) {
-        $query->where('categorie', $request->input('category'));
-    }
-
-    // Type filter
-    if ($request->filled('type')) {
-        $query->whereIn('type', $request->input('type'));
-    }
-
-    // Sorting
-    if ($request->filled('sort')) {
-        $sort = $request->input('sort');
-        if ($sort === 'Titre') {
-            $query->orderBy('designation', 'asc');
-        } elseif ($sort === 'Prix') {
-            $query->orderBy('prix', 'asc');
-        } elseif ($sort === 'Date') {
-            $query->orderBy('created_at', 'desc');
-        }
-    }
-
-    $books = $query->paginate(3)->withQueryString();
-    
-    // Get unique categories and types for the sidebar filters
-    $categories = \App\Models\Book::select('categorie')->distinct()->pluck('categorie');
-    $types = ['Image', 'Video', 'Text', 'Audio'];
-
-    return view('books', compact('books', 'categories', 'types'));
-})->middleware('auth')->name('books');
+Route::get('/books', function(){
+    return view('books');
+})->name('books');
 
 
 Route::get('/about', function(){
@@ -84,7 +44,8 @@ Route::middleware('auth')->group(function () {
 });
 
 
-Route::resource('book', BookController::class)->middleware('auth');
+Route::resource('book', BookController::class)->only(['index', 'show']);
+Route::resource('book', BookController::class)->except(['index', 'show'])->middleware('auth');
 Route::post('/book/{id}/send-wish', [BookController::class, 'sendWish'])->middleware('auth')->name('book.sendWish');
 
 Route::get('/language/{locale}', function ($locale) {

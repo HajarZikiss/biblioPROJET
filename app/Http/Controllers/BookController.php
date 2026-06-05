@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Book;
 use App\Mail\BookWishMail;
+use App\Events\BookCreated;
+use App\Events\BookUpdated;
+use App\Events\BookDeleted;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 
@@ -53,6 +56,8 @@ class BookController extends Controller
             $book->cover = $imageName;
         }
         $book->save();
+
+        event(new BookCreated($book));
 
         return redirect()
             ->route('book.index')
@@ -104,6 +109,8 @@ class BookController extends Controller
             'cover' => $imageName,
         ]);
 
+        event(new BookUpdated($book));
+
         return redirect()->route('book.index');
     }
 
@@ -118,6 +125,9 @@ class BookController extends Controller
             if (file_exists(public_path('covers/' . $book->cover)))
                 unlink(public_path('covers/' . $book->cover));
         }
+
+        event(new BookDeleted($book));
+
         $book->delete();
         return redirect()->route('book.index')->with('success', 'livre supprime avec succes');
     }

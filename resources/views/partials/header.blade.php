@@ -1,10 +1,11 @@
-<header class="bg-white border-b border-gray-200 shadow-sm">
+<header class="bg-white border-b border-gray-200 shadow-sm" x-data="{ mobileOpen: false }">
     <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16">
             <div class="flex items-center">
                 <div class="flex-shrink-0">
                     <a href="index.html" class="text-gray-800 font-bold text-xl">{{ __('Bibliothèque') }}</a>
                 </div>
+                <!-- Desktop Nav Links -->
                 <div class="hidden md:block">
                     <div class="ms-10 flex items-baseline space-x-4 rtl:space-x-reverse">
                         <a href="{{ route('index') }}"
@@ -21,6 +22,8 @@
 
                 </div>
             </div>
+
+            <!-- Desktop Right Side (Language + Auth) -->
             <div class="hidden md:block">
                 <div class="ms-4 flex items-center md:ms-6">
                     
@@ -75,6 +78,67 @@
                             class="ms-3 text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 font-medium rounded-md text-sm px-4 py-2 transition-all">{{ __('Login') }}</a>
                     @endauth
                 </div>
+            </div>
+
+            <!-- Mobile Hamburger Button -->
+            <div class="md:hidden flex items-center">
+                <button @click="mobileOpen = !mobileOpen" type="button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 transition" aria-label="Toggle menu">
+                    <!-- Hamburger icon -->
+                    <svg x-show="!mobileOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                    <!-- Close icon -->
+                    <svg x-show="mobileOpen" style="display: none;" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div x-show="mobileOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-2" style="display: none;" class="md:hidden border-t border-gray-200">
+            
+            <!-- Nav Links -->
+            <div class="px-2 pt-3 pb-3 space-y-1">
+                <a href="{{ route('index') }}" class="block text-gray-600 hover:bg-gray-100 px-3 py-2 rounded-md text-base font-medium">{{ __('Accueil') }}</a>
+                <a href="{{ route('book.index') }}" class="block text-gray-600 hover:bg-gray-100 px-3 py-2 rounded-md text-base font-medium">{{ __('Livres') }}</a>
+                <a href="{{ route('books') }}" class="block text-gray-600 hover:bg-gray-100 px-3 py-2 rounded-md text-base font-medium">{{ __('Recherche') }}</a>
+                <a href="{{ route('about') }}" class="block text-gray-600 hover:bg-gray-100 px-3 py-2 rounded-md text-base font-medium">{{ __('A propos') }}</a>
+                <a href="{{ route('contact') }}" class="block text-gray-600 hover:bg-gray-100 px-3 py-2 rounded-md text-base font-medium">{{ __('Contact') }}</a>
+            </div>
+
+            <!-- Language Links -->
+            <div class="border-t border-gray-200 px-2 pt-3 pb-3">
+                <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">{{ __('Langue') }}</p>
+                <div class="flex space-x-2 rtl:space-x-reverse px-3">
+                    <a href="{{ route('language.switch', 'en') }}" class="px-3 py-1.5 text-sm rounded-md border border-gray-200 text-gray-700 hover:bg-gray-100 transition">🇬🇧 EN</a>
+                    <a href="{{ route('language.switch', 'fr') }}" class="px-3 py-1.5 text-sm rounded-md border border-gray-200 text-gray-700 hover:bg-gray-100 transition">🇫🇷 FR</a>
+                    <a href="{{ route('language.switch', 'ar') }}" class="px-3 py-1.5 text-sm rounded-md border border-gray-200 text-gray-700 hover:bg-gray-100 transition">🇸🇦 AR</a>
+                </div>
+            </div>
+
+            <!-- Auth Section -->
+            <div class="border-t border-gray-200 px-2 pt-3 pb-4">
+                @auth
+                    <div class="px-3">
+                        <p class="text-sm font-semibold text-gray-800 mb-2">
+                            <svg class="w-4 h-4 inline me-1 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                            {{ Auth::user()->name }}
+                        </p>
+                        <a href="{{ route('profile.edit') }}" class="block text-gray-600 hover:bg-gray-100 px-3 py-2 rounded-md text-sm font-medium mb-1">{{ __('Profile') }}</a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="w-full text-left text-red-600 hover:bg-red-50 px-3 py-2 rounded-md text-sm font-medium transition">
+                                {{ __('Logout') }}
+                            </button>
+                        </form>
+                    </div>
+                @else
+                    <div class="flex space-x-3 rtl:space-x-reverse px-3">
+                        <a href="{{ route('register') }}" class="flex-1 text-center text-gray-600 border border-gray-200 hover:bg-gray-100 font-medium rounded-md text-sm px-3 py-2 transition-colors">{{ __('Register') }}</a>
+                        <a href="{{ route('login') }}" class="flex-1 text-center text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 font-medium rounded-md text-sm px-4 py-2 transition-all">{{ __('Login') }}</a>
+                    </div>
+                @endauth
             </div>
         </div>
     </nav>
