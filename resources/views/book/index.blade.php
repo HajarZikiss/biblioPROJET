@@ -28,7 +28,7 @@
                         <div class="aspect-[3/4] overflow-hidden bg-gray-100">
                             <img src="{{ asset('covers/' . $book->cover) }}" alt="{{ $book->designation }} "
                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                onerror="this.src='{{ asset('covers/book-cover-placeholder.png') }}'">
+                                onerror="this.src='{{ asset('covers/no_cover.jpg') }}'">
                         </div>
 
                         <!-- Card Content -->
